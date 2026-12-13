@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ernährung</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1b; --mut:#6b6b66; --line:#e4e3de;
+          --p:#2a78d6; --k:#e8a33d; --f:#cf4c5d; --acc:#2a78d6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#191918; --card:#232321; --ink:#ecebe6; --mut:#9d9c95; --line:#363632; }
+  }
+  * { box-sizing:border-box }
+  body { margin:0; font:15px/1.45 system-ui, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink) }
+  header { display:flex; gap:4px; padding:12px 20px; border-bottom:1px solid var(--line); background:var(--card); position:sticky; top:0; z-index:2 }
+  header b { margin-right:18px; align-self:center }
+  nav button { border:0; background:none; padding:8px 14px; border-radius:8px; cursor:pointer; color:var(--mut); font:inherit }
+  nav button.on { background:var(--bg); color:var(--ink); font-weight:600 }
+  main { max-width:1100px; margin:0 auto; padding:20px }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:16px }
+  h2 { font-size:16px; margin:0 0 12px }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:end }
+  label { display:flex; flex-direction:column; font-size:12px; color:var(--mut); gap:3px }
+  input, select { font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink) }
+  button.go { background:var(--acc); color:#fff; border:0; border-radius:8px; padding:8px 14px; cursor:pointer; font:inherit }
+  button.lnk { background:none; border:0; color:var(--mut); cursor:pointer; font:inherit }
+  button.lnk:hover { color:var(--f) }
+  table { border-collapse:collapse; width:100% }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); font-size:14px }
+  th { color:var(--mut); font-weight:500; font-size:12px }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px }
+  @media (max-width:800px) { .grid { grid-template-columns:1fr } }
+  .kpi { display:flex; gap:24px; flex-wrap:wrap; margin-top:8px }
+  .kpi div { font-size:12px; color:var(--mut) } .kpi b { display:block; font-size:20px; color:var(--ink) }
+  .est { color:var(--k) }
+  .msg { padding:8px 12px; border-radius:8px; margin-top:10px; display:none }
+  .msg.ok { display:block; background:color-mix(in srgb, var(--p) 15%, transparent) }
+  .msg.err { display:block; background:color-mix(in srgb, var(--f) 18%, transparent) }
+  img.thumb { height:36px; border-radius:4px; cursor:zoom-in }
+  details summary { cursor:pointer; padding:6px 0 }
+  .hide { display:none }
+  svg text { fill:var(--ink); font:12px system-ui, sans-serif }
+</style>
+</head>
+<body>
+<header><b>Ernährung</b>
+  <nav>
+    <button data-t="tag" class="on">Tag</button>
+    <button data-t="gerichte">Gerichte</button>
+    <button data-t="produkte">Produkte</button>
+    <button data-t="zeitraum">Zeitraum</button>
+  </nav>
+</header>
+<main>
+
+<!-- TAG -->
+<section id="tag">
+  <div class="card">
+    <h2>Eintragen</h2>
+    <div class="row">
+      <label>Gericht-Stichwort oder Produkt<input id="e_text" list="vorschlaege" placeholder="z. B. halbe pizza" size="26"></label>
+      <datalist id="vorschlaege"></datalist>
+      <label>Menge g/ml (Produkt)<input id="e_menge" type="number" step="any" style="width:110px"></label>
+      <label>Anteil (Gericht)<input id="e_anteil" type="number" step="any" placeholder="1 = ganz" style="width:100px"></label>
+      <label>Mahlzeit<select id="e_mahlzeit"><option>Frühstück</option><option>Mittagessen</option><option>Abendessen</option><option selected>Snack</option></select></label>
+      <label>Zeit<input id="e_zeit" type="time"></label>
+      <button class="go" onclick="eintragen()">Eintragen</button>
+    </div>
+    <div id="e_msg" class="msg"></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 id="tag_titel">Stand</h2>
+      <label>Datum<input id="t_datum" type="date" onchange="ladeTag()"></label>
+    </div>
+    <div id="tag_leer" class="hide" style="color:var(--mut)">Für diesen Tag gibt es noch keine Einträge.</div>
+    <div id="tag_inhalt">
+      <div class="grid"><div id="t_bar"></div><div id="t_pie"></div></div>
+      <div class="kpi" id="t_kpi"></div>
+      <table style="margin-top:14px"><thead><tr><th>Zeit</th><th>Mahlzeit</th><th>Eintrag</th><th class="n">Menge</th><th class="n">kcal</th><th class="n">P</th><th class="n">KH</th><th class="n">F</th><th>Genauigkeit</th><th></th></tr></thead><tbody id="t_rows"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- GERICHTE -->
+<section id="gerichte" class="hide">
+  <div class="card"><h2>Gerichte</h2><div id="g_list"></div></div>
+  <div class="card">
+    <h2>Neues Gericht</h2>
+    <div class="row">
+      <label>Name<input id="g_name" placeholder="z. B. Protein-Pizza"></label>
+      <label>Stichworte (Komma)<input id="g_stich" placeholder="pizza, proteinpizza" size="26"></label>
+      <label>Genauigkeit<input id="g_gen" placeholder="z. B. teils Schätzung"></label>
+    </div>
+    <table style="margin-top:12px"><thead><tr><th>Produkt</th><th class="n">Menge g/ml</th><th>Genauigkeit</th><th></th></tr></thead><tbody id="g_zut"></tbody></table>
+    <div class="row" style="margin-top:10px">
+      <button class="lnk" onclick="zutatZeile()">+ Zutat</button>
+      <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="g_ers"> vorhandenes Gericht ersetzen</label>
+      <button class="go" onclick="gerichtSpeichern()">Gericht speichern</button>
+    </div>
+    <div id="g_msg" class="msg"></div>
+    <p style="color:var(--mut);font-size:13px">Fehlt ein Produkt, zuerst unter „Produkte“ anlegen.</p>
+  </div>
+</section>
+
+<!-- PRODUKTE -->
+<section id="produkte" class="hide">
+  <div class="card">
+    <h2>Produkte <span style="color:var(--mut);font-weight:400">(Werte pro 100 g/ml)</span></h2>
+    <table><thead><tr><th></th><th>Produkt</th><th>Marke</th><th class="n">Portion</th><th class="n">kcal</th><th class="n">P</th><th class="n">KH</th><th class="n">F</th><th>Quelle</th><th></th></tr></thead><tbody id="p_rows"></tbody></table>
+  </div>
+  <div class="card">
+    <h2 id="p_titel">Produkt anlegen</h2>
+    <div class="row">
+      <label>Produkt<input id="p_produkt"></label>
+      <label>Marke<input id="p_marke"></label>
+      <label>Einheit<select id="p_einheit"><option>g</option><option>ml</option></select></label>
+      <label>Portion<input id="p_portion" type="number" step="any" style="width:90px"></label>
+      <label>kcal<input id="p_kcal" type="number" step="any" style="width:80px"></label>
+      <label>Protein<input id="p_protein" type="number" step="any" style="width:80px"></label>
+      <label>KH<input id="p_kh" type="number" step="any" style="width:80px"></label>
+      <label>Fett<input id="p_fett" type="number" step="any" style="width:80px"></label>
+      <label>Quelle<input id="p_quelle" placeholder="Etikett / Schätzung"></label>
+      <label>Bild (Pfad)<input id="p_bild" placeholder="bilder/name.jpg"></label>
+      <button class="go" onclick="produktSpeichern()">Speichern</button>
+    </div>
+    <div id="p_msg" class="msg"></div>
+  </div>
+</section>
+
+<!-- ZEITRAUM -->
+<section id="zeitraum" class="hide">
+  <div class="card">
+    <div class="row">
+      <label>Von<input id="z_von" type="date"></label>
+      <label>Bis<input id="z_bis" type="date"></label>
+      <button class="go" onclick="ladeZeitraum()">Anzeigen</button>
+    </div>
+  </div>
+  <div class="card"><div id="z_tage"></div><div class="grid"><div id="z_bar"></div><div id="z_pie"></div></div><div class="kpi" id="z_kpi"></div></div>
+</section>
+</main>
+
+<script>
+const C = { protein:'var(--p)', kh:'var(--k)', fett:'var(--f)' };
+const N = { protein:'Protein', kh:'Kohlenhydrate', fett:'Fett' };
+const $ = id => document.getElementById(id);
+const heute = () => new Date().toLocaleDateString('sv');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(pfad, body) {
+  const r = await fetch(pfad, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.fehler || 'Fehler');
+  return d;
+}
+function meld(id, text, ok) { const m = $(id); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hide', s.id !== b.dataset.t));
+  ({tag:ladeTag, gerichte:ladeGerichte, produkte:ladeProdukte, zeitraum:ladeZeitraum})[b.dataset.t]();
+});
+
+// ---------- Diagramme (SVG, ohne externe Bibliotheken) ----------
+function balken(el, s, titel) {
+  const keys = ['protein','kh','fett'], max = Math.max(...keys.map(k => s[k]), 1);
+  const W = 420, H = 230, bw = 80, gap = (W - 3*bw) / 4;
+  let svg = `<svg viewBox="0 0 ${W} ${H+40}" width="100%"><text x="0" y="16" style="font-weight:600;font-size:14px">${esc(titel)}</text>`;
+  keys.forEach((k, i) => {
+    const h = s[k] / max * (H - 50), x = gap + i*(bw+gap), y = H - h + 10;
+    svg += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="4" fill="${C[k]}"/>`;
+    svg += `<text x="${x+bw/2}" y="${y-6}" text-anchor="middle">${s[k].toFixed(0)} g</text>`;
+    svg += `<text x="${x+bw/2}" y="${H+28}" text-anchor="middle">${N[k]}</text>`;
+  });
+  el.innerHTML = svg + '</svg>';
+}
+function kuchen(el, a) {
+  const keys = ['protein','kh','fett'], R = 90, cx = 150, cy = 130;
+  let ang = -Math.PI/2, svg = `<svg viewBox="0 0 420 270" width="100%"><text x="0" y="16" style="font-weight:600;font-size:14px">Verteilung der Kalorien</text>`;
+  keys.forEach(k => {
+    const v = a[k] / 100, a2 = ang + v * 2 * Math.PI, big = v > .5 ? 1 : 0;
+    const p = (t, r=R) => [cx + r*Math.cos(t), cy + r*Math.sin(t)];
+    const [x1,y1] = p(ang), [x2,y2] = p(a2);
+    svg += `<path d="M${cx},${cy} L${x1},${y1} A${R},${R} 0 ${big} 1 ${x2},${y2} Z" fill="${C[k]}" stroke="var(--card)" stroke-width="2"/>`;
+    ang = a2;
+  });
+  keys.forEach((k, i) => {
+    svg += `<rect x="270" y="${90+i*26}" width="12" height="12" rx="2" fill="${C[k]}"/><text x="290" y="${101+i*26}">${N[k]} ${a[k].toFixed(0)} %</text>`;
+  });
+  el.innerHTML = svg + '</svg>';
+}
+function kpi(el, st) {
+  const s = st.summe;
+  el.innerHTML = `<div>kcal<b>${s.kcal}</b></div><div>Protein<b>${s.protein} g</b></div><div>KH<b>${s.kh} g</b></div><div>Fett<b>${s.fett} g</b></div>` +
+    (st.anteil_geschaetzt_prozent ? `<div class="est">davon (teils) geschätzt<b>${st.anteil_geschaetzt_prozent} %</b></div>` : '');
+}
+
+// ---------- Tag ----------
+async function ladeTag() {
+  const d = $('t_datum').value || heute(); $('t_datum').value = d;
+  const st = await api(`/api/stand?von=${d}&bis=${d}`);
+  const rows = await api(`/api/tagebuch?von=${d}&bis=${d}`);
+  $('tag_titel').textContent = d === heute() ? 'Stand heute' : `Stand ${d}`;
+  const leer = !rows.length;
+  $('tag_leer').classList.toggle('hide', !leer); $('tag_inhalt').classList.toggle('hide', leer);
+  if (leer) return;
+  balken($('t_bar'), st.summe, `Konsumiert: ${st.summe.kcal} kcal`);
+  kuchen($('t_pie'), st.anteile_prozent);
+  kpi($('t_kpi'), st);
+  $('t_rows').innerHTML = rows.map(r => `<tr><td>${esc(r.zeit)}</td><td>${esc(r.mahlzeit)}</td><td>${r.typ==='gericht'?'🍽 ':''}${esc(r.name)}</td>
+    <td class="n">${esc(r.menge)} ${esc(r.einheit)}</td><td class="n">${esc(r.kcal)}</td><td class="n">${esc(r.protein)}</td><td class="n">${esc(r.kh)}</td><td class="n">${esc(r.fett)}</td>
+    <td class="${r.genauigkeit.includes('Schätzung')?'est':''}">${esc(r.genauigkeit)}</td>
+    <td><button class="lnk" title="löschen" onclick='loeschen(${JSON.stringify({index:r.index,datum:r.datum,name:r.name})})'>✕</button></td></tr>`).join('');
+}
+async function loeschen(r) {
+  if (!confirm(`Eintrag „${r.name}“ vom ${r.datum} löschen?`)) return;
+  try { await api('/api/tagebuch/loeschen', r); ladeTag(); } catch (e) { alert(e.message); }
+}
+async function eintragen() {
+  const v = id => $(id).value;
+  try {
+    const r = await api('/api/essen', { text:v('e_text'), menge:v('e_menge')?+v('e_menge'):null, anteil:v('e_anteil')?+v('e_anteil'):null,
+      mahlzeit:v('e_mahlzeit'), datum:$('t_datum').value || heute(), zeit:v('e_zeit') || new Date().toTimeString().slice(0,5) });
+    meld('e_msg', `Eingetragen: ${r.name} (${r.menge} ${r.einheit}) – ${r.kcal} kcal, P ${r.protein} g, KH ${r.kh} g, F ${r.fett} g`, true);
+    ['e_text','e_menge','e_anteil','e_zeit'].forEach(id => $(id).value = '');
+    ladeTag();
+  } catch (e) { meld('e_msg', e.message, false); }
+}
+async function vorschlaege() {
+  const [p, g] = await Promise.all([api('/api/produkte'), api('/api/gerichte')]);
+  $('vorschlaege').innerHTML = [...g.map(x => x.gericht), ...g.flatMap(x => x.stichworte.split('|')), ...p.map(x => x.produkt)]
+    .filter(Boolean).map(x => `<option value="${esc(x)}">`).join('');
+  return p;
+}
+
+// ---------- Gerichte ----------
+let produkte = [];
+async function ladeGerichte() {
+  produkte = await vorschlaege();
+  const g = await api('/api/gerichte');
+  $('g_list').innerHTML = g.length ? g.map(x => `<details><summary><b>${esc(x.gericht)}</b> · ${x.kcal} kcal · P ${x.protein} · KH ${x.kh} · F ${x.fett}
+      <span style="color:var(--mut)"> · Stichworte: ${esc(x.stichworte.replaceAll('|', ', '))} · ${esc(x.genauigkeit)} · Stand ${esc(x.stand)}</span></summary>
+    <table><thead><tr><th>Produkt</th><th class="n">Menge</th><th class="n">kcal</th><th class="n">P</th><th class="n">KH</th><th class="n">F</th><th>Genauigkeit</th></tr></thead><tbody>
+    ${x.zutaten.map(z => `<tr><td>${esc(z.produkt)}</td><td class="n">${esc(z.menge)} ${esc(z.einheit)}</td><td class="n">${z.kcal??''}</td><td class="n">${z.protein??''}</td><td class="n">${z.kh??''}</td><td class="n">${z.fett??''}</td><td class="${(z.genauigkeit||'').includes('Schätzung')?'est':''}">${esc(z.genauigkeit)}</td></tr>`).join('')}
+    </tbody></table><button class="lnk" onclick='gerichtBearbeiten(${JSON.stringify(x)})'>In Formular laden zum Bearbeiten</button></details>`).join('')
+    : '<span style="color:var(--mut)">Noch keine Gerichte.</span>';
+  if (!$('g_zut').children.length) zutatZeile();
+}
+function zutatZeile(z = {}) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><select>${produkte.map(p => `<option ${p.produkt===z.produkt?'selected':''}>${esc(p.produkt)}</option>`).join('')}</select></td>
+    <td class="n"><input type="number" step="any" style="width:100px" value="${esc(z.menge)}"></td><td><input value="${esc(z.genauigkeit)}" placeholder="Datenbank / Schätzung"></td>
+    <td><button class="lnk" onclick="this.closest('tr').remove()">✕</button></td>`;
+  $('g_zut').appendChild(tr);
+}
+function gerichtBearbeiten(x) {
+  $('g_name').value = x.gericht; $('g_stich').value = x.stichworte.replaceAll('|', ', '); $('g_gen').value = x.genauigkeit;
+  $('g_zut').innerHTML = ''; x.zutaten.forEach(zutatZeile); $('g_ers').checked = true;
+  $('g_name').scrollIntoView({behavior:'smooth'});
+}
+async function gerichtSpeichern() {
+  const zutaten = [...$('g_zut').children].map(tr => { const [s, m, g] = tr.querySelectorAll('select,input');
+    const p = produkte.find(x => x.produkt === s.value) || {}; return {produkt:s.value, menge:+m.value, einheit:p.einheit||'g', genauigkeit:g.value}; })
+    .filter(z => z.menge > 0);
+  if ($('g_ers').checked && !confirm(`Gericht „${$('g_name').value}“ überschreiben?`)) return;
+  try {
+    const g = await api('/api/gericht', { gericht:$('g_name').value.trim(), stichworte:$('g_stich').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
+      genauigkeit:$('g_gen').value, zutaten, ersetzen:$('g_ers').checked });
+    meld('g_msg', `Gespeichert: ${g.gericht} – ${g.kcal} kcal, P ${g.protein} g, KH ${g.kh} g, F ${g.fett} g`, true);
+    $('g_zut').innerHTML = ''; ['g_name','g_stich','g_gen'].forEach(id => $(id).value = ''); $('g_ers').checked = false;
+    ladeGerichte();
+  } catch (e) { meld('g_msg', e.message, false); }
+}
+
+// ---------- Produkte ----------
+let bearbeite = null;
+async function ladeProdukte() {
+  produkte = await api('/api/produkte');
+  $('p_rows').innerHTML = produkte.map((p, i) => `<tr><td>${p.bild?`<a href="/${esc(p.bild)}" target="_blank"><img class="thumb" src="/${esc(p.bild)}"></a>`:''}</td>
+    <td>${esc(p.produkt)}</td><td>${esc(p.marke)}</td><td class="n">${esc(p.portion)} ${esc(p.einheit)}</td><td class="n">${esc(p.kcal)}</td><td class="n">${esc(p.protein)}</td><td class="n">${esc(p.kh)}</td><td class="n">${esc(p.fett)}</td>
+    <td class="${p.quelle.includes('Schätzung')?'est':''}">${esc(p.quelle)}</td><td><button class="lnk" onclick="produktLaden(${i})">bearbeiten</button></td></tr>`).join('');
+}
+const PF = ['produkt','marke','einheit','portion','kcal','protein','kh','fett','quelle','bild'];
+function produktLaden(i) { const p = produkte[i]; PF.forEach(k => $('p_'+k).value = p[k]); bearbeite = p.produkt; $('p_titel').textContent = `Produkt bearbeiten: ${p.produkt}`; $('p_produkt').scrollIntoView({behavior:'smooth'}); }
+async function produktSpeichern() {
+  const p = Object.fromEntries(PF.map(k => [k, $('p_'+k).value.trim()]));
+  const ersetzen = bearbeite !== null && bearbeite === p.produkt;
+  if (ersetzen && !confirm(`Produkt „${p.produkt}“ überschreiben? Gerichte damit werden neu berechnet.`)) return;
+  try {
+    await api('/api/produkt', {...p, ersetzen});
+    meld('p_msg', `Gespeichert: ${p.produkt}`, true); PF.forEach(k => k!=='einheit' && ($('p_'+k).value = ''));
+    bearbeite = null; $('p_titel').textContent = 'Produkt anlegen'; ladeProdukte();
+  } catch (e) { meld('p_msg', e.message, false); }
+}
+
+// ---------- Zeitraum ----------
+async function ladeZeitraum() {
+  if (!$('z_bis').value) { $('z_bis').value = heute(); const d = new Date(); d.setDate(d.getDate()-6); $('z_von').value = d.toLocaleDateString('sv'); }
+  const st = await api(`/api/stand?von=${$('z_von').value}&bis=${$('z_bis').value}`);
+  const t = st.tage_mit_eintraegen;
+  if (!t.length) { $('z_tage').textContent = 'Keine Einträge im Zeitraum.'; ['z_bar','z_pie','z_kpi'].forEach(id => $(id).innerHTML=''); return; }
+  // kcal pro Tag (Tage ohne Einträge fehlen, zählen nicht als 0)
+  const pro = t.map(d => [d, st.eintraege.filter(r => r.datum === d).reduce((a, r) => a + +r.kcal, 0)]);
+  const max = Math.max(...pro.map(x => x[1])), avg = pro.reduce((a, x) => a + x[1], 0) / pro.length;
+  const W = 900, H = 200, bw = Math.min(60, W / pro.length - 10);
+  let svg = `<svg viewBox="0 0 ${W} ${H+50}" width="100%"><text x="0" y="16" style="font-weight:600;font-size:14px">kcal pro Tag (Ø ${avg.toFixed(0)} kcal an ${t.length} Tagen mit Einträgen)</text>`;
+  pro.forEach(([d, k], i) => { const h = k/max*(H-40), x = 10 + i*(W/pro.length), y = H - h + 20;
+    svg += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="3" fill="var(--p)"/><text x="${x+bw/2}" y="${y-5}" text-anchor="middle">${k.toFixed(0)}</text><text x="${x+bw/2}" y="${H+38}" text-anchor="middle">${d.slice(5)}</text>`; });
+  const ya = H - avg/max*(H-40) + 20;
+  $('z_tage').innerHTML = svg + `<line x1="0" x2="${W}" y1="${ya}" y2="${ya}" stroke="var(--mut)" stroke-dasharray="4 4"/></svg>`;
+  balken($('z_bar'), st.summe, `Summe: ${st.summe.kcal} kcal`); kuchen($('z_pie'), st.anteile_prozent); kpi($('z_kpi'), st);
+}
+
+$('t_datum').value = heute(); ladeTag(); vorschlaege();
+const start = document.querySelector(`nav button[data-t="${location.hash.slice(1)}"]`); if (start) start.click();
+</script>
+</body>
+</html>
