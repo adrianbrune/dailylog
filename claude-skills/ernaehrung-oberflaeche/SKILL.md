@@ -1,11 +1,11 @@
 ---
 name: ernaehrung-oberflaeche
-description: Öffnet die lokale Ernährungs-Oberfläche (Python-App im Repo C:\Users\adrian\codex, http://127.0.0.1:8765) im Browser und startet sie vorher, falls sie nicht läuft. Verwenden, wenn Adrian die Oberfläche, die Ernährungs-App, die Analyse, Grafiken/Diagramme zur Ernährung, den Gewichtsverlauf oder die Rechner (Bedarf, Protein) sehen oder öffnen will, oder /ernaehrung-oberflaeche aufruft.
+description: Öffnet die lokale Ernährungs-Oberfläche (Python-App im Repo C:\Users\adrian\repos\dailylog, http://127.0.0.1:8765) im Browser und startet sie vorher, falls sie nicht läuft. Verwenden, wenn Adrian die Oberfläche, die Ernährungs-App, die Analyse, Grafiken/Diagramme zur Ernährung, den Gewichtsverlauf oder die Rechner (Bedarf, Protein) sehen oder öffnen will, oder /ernaehrung-oberflaeche aufruft.
 ---
 
 # Ernährungs-Oberfläche öffnen
 
-Die Oberfläche ist eine lokale Python-App (nur Standardbibliothek) im Ordner `C:\Users\adrian\codex\src` (`gui.py` + `gui.html`, Logik in `ernaehrung.py`). Daten: `C:\Users\adrian\codex\daten\*.csv`, Etikettfotos: `C:\Users\adrian\codex\daten\bilder\`.
+Die Oberfläche ist eine lokale Python-App (nur Standardbibliothek) im Ordner `C:\Users\adrian\repos\dailylog\src` (`gui.py` + `gui.html`, Logik in `ernaehrung.py`). Daten: `C:\Users\adrian\repos\dailylog\daten\*.csv`, Etikettfotos: `C:\Users\adrian\repos\dailylog\daten\bilder\`.
 
 ## Ablauf
 
@@ -36,4 +36,4 @@ Alle Bedarfs-, Bilanz- und Fettwerte sind Schätzungen und so zu benennen.
 
 ## Kommandozeile (ohne Oberfläche)
 
-`python C:\Users\adrian\codex\src\ernaehrung.py analyse --von 2026-12-01 --bis 2026-12-31` liefert dieselbe Auswertung als JSON.
+`python C:\Users\adrian\repos\dailylog\src\ernaehrung.py analyse --von 2026-12-01 --bis 2026-12-31` liefert dieselbe Auswertung als JSON.

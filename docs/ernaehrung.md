@@ -1,6 +1,6 @@
 # Ernährung
 
-Pfade relativ zum Repo-Ordner (`C:\Users\adrian\codex`).
+Pfade relativ zum Repo-Ordner (`C:\Users\adrian\repos\dailylog`).
 
 - `daten/` – die Datenbank als CSV (UTF-8, Komma als Trenner, Punkt als Dezimalzeichen)
   - `produkte.csv` – Produkte, Nährwerte pro 100 g/ml

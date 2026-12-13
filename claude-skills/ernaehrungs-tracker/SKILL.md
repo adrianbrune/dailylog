@@ -11,10 +11,10 @@ Antworten immer auf Deutsch und kurz. Der Nutzer erfasst meist vom Handy aus.
 
 ## Datenordner
 
-`C:\Users\adrian\codex` auf dem Laptop des Nutzers. Der Ordner ist ein Git-Repository (privat auf GitHub).
+`C:\Users\adrian\repos\dailylog` auf dem Laptop des Nutzers. Der Ordner ist ein Git-Repository (privat auf GitHub: adrianbrune/dailylog).
 
 ```
-codex/
+dailylog/
   daten/
     produkte.csv          Produkte, Nährwerte pro 100 g/ml
     gerichte.csv          Gerichte: Stichworte (mit | getrennt) + Gesamtwerte für 1 Rezept
@@ -53,10 +53,10 @@ Nicht im Kopf rechnen und CSV nicht von Hand zusammenbauen. Immer den Code aus `
    - `... gericht "<name>"` zeigt Zutaten mit Werten
    - `... neu-berechnen` nach Änderungen an Produkten oder Zutaten
    - Neue Produkte/Gerichte: in Python `import ernaehrung as E; E.set_root(<arbeit>); E.produkt_speichern({...}); E.gericht_speichern(name, [stichworte], [zutaten])`
-4. Geänderte CSV nach `/mnt/project-files/codex-repo/daten/` kopieren und mit `device_commit_files` zurückschreiben, mit `expectedMtimeMs` aus Schritt 1. Wird abgelehnt, weil sich die Datei geändert hat: neu holen und den Befehl wiederholen, nie erzwingen.
+4. Geänderte CSV nach `/mnt/project-files/dailylog/daten/` kopieren und mit `device_commit_files` zurückschreiben, mit `expectedMtimeMs` aus Schritt 1. Wird abgelehnt, weil sich die Datei geändert hat: neu holen und den Befehl wiederholen, nie erzwingen.
 5. Datum und Uhrzeit immer ausdrücklich in der Zeitzone des Nutzers (Europe/Berlin) übergeben, nicht raten; die Cloud läuft in UTC. "Heute Mittag" oder "gestern Abend" entsprechend eintragen.
 
-Ist der Laptop nicht verbunden: Eintrag trotzdem berechnen (mit der letzten Kopie in `/mnt/project-files/codex-repo/`), im Chat zeigen, im Projekt-Memory sammeln und klar sagen, dass er noch nicht im Ordner liegt. Sobald der Ordner erreichbar ist, nachtragen.
+Ist der Laptop nicht verbunden: Eintrag trotzdem berechnen (mit der letzten Kopie in `/mnt/project-files/dailylog/`), im Chat zeigen, im Projekt-Memory sammeln und klar sagen, dass er noch nicht im Ordner liegt. Sobald der Ordner erreichbar ist, nachtragen.
 
 ## Ablauf beim Erfassen
 
@@ -85,7 +85,7 @@ Fragen über längere Zeiträume: `tagebuch.csv` mit Code auswerten, passend dar
 
 ## Lokale Oberfläche (GUI)
 
-Zeigt Tagesstand, Gerichte, Produkte, Analyse sowie Körper & Ziele und kann eintragen. Öffnen per Skill `ernaehrung-gui`. Start auf dem Laptop: Doppelklick auf `start_gui.bat` (braucht Python), öffnet http://127.0.0.1:8765. Bittet der Nutzer darum, sie zu starten, und läuft eine Remote-Control-Sitzung: `python src\gui.py` im Ordner `codex` ausführen (auf dem Laptop gibt es `python`, nicht `py`). Sonst auf die Datei hinweisen.
+Zeigt Tagesstand, Gerichte, Produkte, Analyse sowie Körper & Ziele und kann eintragen. Öffnen per Skill `ernaehrung-gui`. Start auf dem Laptop: Doppelklick auf `start_gui.bat` (braucht Python), öffnet http://127.0.0.1:8765. Bittet der Nutzer darum, sie zu starten, und läuft eine Remote-Control-Sitzung: `python src\gui.py` im Ordner `dailylog` ausführen (auf dem Laptop gibt es `python`, nicht `py`). Sonst auf die Datei hinweisen.
 
 ## Regeln beim Schreiben
 

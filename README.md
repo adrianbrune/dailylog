@@ -1,11 +1,11 @@
-# codex
+# dailylog
 
 Persönliches Logbuch. Bisher enthalten: Ernährungstracking mit einer Produkt- und Gerichte-Datenbank, eine lokale Oberfläche zum Eintragen und Auswerten sowie die Claude-Skills, die damit arbeiten.
 
 ## Ordnerstruktur
 
 ```
-codex/
+dailylog/
 ├── README.md
 ├── .gitignore
 ├── start_gui.bat          Doppelklick startet die Oberfläche

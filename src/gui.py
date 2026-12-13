@@ -1,7 +1,7 @@
 """Lokale Oberfläche für die Ernährungs-Datenbank.
 
 Start:  python gui.py            (öffnet http://127.0.0.1:8765 im Browser)
-        python gui.py --port 9000 --ordner "C:\\Users\\adrian\\codex"
+        python gui.py --port 9000 --ordner "C:\\Users\\adrian\\repos\\dailylog"
 Nur Python-Standardbibliothek, läuft nur lokal (127.0.0.1).
 """
 from __future__ import annotations

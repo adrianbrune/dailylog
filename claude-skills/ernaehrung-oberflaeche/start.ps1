@@ -4,7 +4,7 @@ param(
     [string]$Reiter = "",
     [switch]$KeinBrowser,
     [switch]$Neustart,
-    [string]$Ordner = "C:\Users\adrian\codex",
+    [string]$Ordner = "C:\Users\adrian\repos\dailylog",
     [int]$Port = 8765
 )
 $ErrorActionPreference = "Stop"

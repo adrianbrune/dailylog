@@ -5,7 +5,7 @@ description: "Neues Gericht für die Ernährungs-Datenbank abfragen und anlegen 
 
 # Gericht anlegen
 
-Legt ein wiederkehrendes Gericht an, damit der Nutzer es später nur per Stichwort ins Tagebuch übernehmen kann. Baut auf dem Skill `ernaehrungs-tracker` auf: gleicher Ordner (`C:\Users\adrian\codex`, Daten in `daten/`), gleiche CSV-Dateien, gleicher Weg, den Code `src/ernaehrung.py` in der Cloud auszuführen (Dateien frisch holen, rechnen, zurückschreiben). Antworten auf Deutsch, kurz, eine Frage pro Nachricht (Nutzer schreibt vom Handy).
+Legt ein wiederkehrendes Gericht an, damit der Nutzer es später nur per Stichwort ins Tagebuch übernehmen kann. Baut auf dem Skill `ernaehrungs-tracker` auf: gleicher Ordner (`C:\Users\adrian\repos\dailylog`, Daten in `daten/`), gleiche CSV-Dateien, gleicher Weg, den Code `src/ernaehrung.py` in der Cloud auszuführen (Dateien frisch holen, rechnen, zurückschreiben). Antworten auf Deutsch, kurz, eine Frage pro Nachricht (Nutzer schreibt vom Handy).
 
 ## Ablauf
 
