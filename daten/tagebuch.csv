@@ -1,1 +1,2 @@
-datum,zeit,mahlzeit,typ,name,menge,einheit,kcal,protein,kh,fett,genauigkeit
+﻿datum,zeit,mahlzeit,typ,name,menge,einheit,kcal,protein,kh,fett,genauigkeit
+2026-12-14,10:50,Frühstück,produkt,Vegane Maultaschen 2.0,300.0,g,579,51.0,57.0,14.4,Datenbank
